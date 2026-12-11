@@ -1,598 +1,472 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accelerating Robotic Reinforcement Learning with Agent Guidance</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGPS: Accelerating Robotic Reinforcement Learning with Agent Guidance</title>
+  <meta name="description" content="Agent-guided Policy Search (AGPS) automates online intervention in real-world robotic reinforcement learning using a multimodal agent. AAAI 2027." />
+  <link rel="stylesheet" href="static/css/fonts.css" />
+  <link rel="stylesheet" href="static/css/index.css?v=5" />
 </head>
 <body>
+
+  <!-- ======================================================================
+       Hero Section (DexGraspVLA / Nerfies Style)
+       ====================================================================== -->
+  <header class="hero">
     <div class="container">
-        <!-- Title -->
-        <header class="header">
-            <h1 class="title">Accelerating Robotic Reinforcement Learning with Agent Guidance</h1>
-        </header>
+      <h1 class="paper-title">Accelerating Robotic Reinforcement Learning with Agent Guidance</h1>
 
-        <!-- Authors -->
-        <section class="authors">
-            <div class="author-list">
-                <span class="author">Haojun Chen<sup>1,2†</sup></span>
-                <span class="author">Zili Zou<sup>2†</sup></span>
-                <span class="author">Chengdong Ma<sup>1</sup></span>
-                <span class="author">Yaoxiang Pu<sup>2</sup></span>
-                <span class="author">Haotong Zhang<sup>1,2</sup></span>
-                <span class="author">Yuanpei Chen<sup>1,2</sup></span>
-                <span class="author">Yaodong Yang<sup>1,2✉</sup></span>
-            </div>
-            <div class="affiliations">
-                <div class="affiliation">
-                    <sup>1</sup>Institute for Artificial Intelligence, Peking University
-                </div>
-                <div class="affiliation">
-                    <sup>2</sup>PKU-PsiBot Joint Lab
-                </div>
-            </div>
-            <div class="author-notes">
-                <span class="note">†Equal contribution</span>
-                <span class="note">✉Corresponding authors</span>
-            </div>
-        </section>
+      <div class="venue-line">
+        AAAI 2027 &middot; <span class="venue-accent">Main Track</span>
+      </div>
 
-        <!-- Links -->
-        <section class="links">
-            <a href="https://arxiv.org/abs/2602.11978" class="link-button" target="_blank" rel="noopener noreferrer">
-                <i class="fas fa-file-pdf"></i>
-                <span>Paper</span>
-            </a>
-            <a href="#experiments" class="link-button">
-                <i class="fas fa-video"></i>
-                <span>Videos</span>
-            </a>
-            <a href="#" class="link-button">
-                <i class="fab fa-github"></i>
-                <span>Code</span>
-            </a>
-        </section>
+      <div class="author-list">
+        <span class="author-name"><a href="https://chjchjchjchjchj.github.io/" target="_blank" rel="noopener noreferrer">Haojun Chen</a><sup>1,2*</sup></span>
+        <span class="author-name">Zili Zou<sup>2*</sup></span>
+        <span class="author-name"><a href="https://cdm1619.github.io/" target="_blank" rel="noopener noreferrer">Chengdong Ma</a><sup>1</sup></span>
+        <span class="author-name">Yaoxiang Pu<sup>2</sup></span>
+        <span class="author-name"><a href="https://haotong-zhang.github.io/" target="_blank" rel="noopener noreferrer">Haotong Zhang</a><sup>1,2</sup></span>
+        <span class="author-name">Chenrui Xie<sup>1</sup></span>
+        <span class="author-name"><a href="https://cypypccpy.github.io/" target="_blank" rel="noopener noreferrer">Yuanpei Chen</a><sup>1,2</sup></span>
+        <span class="author-name"><a href="https://yangyaodong.com/" target="_blank" rel="noopener noreferrer">Yaodong Yang</a><sup>1,2&dagger;</sup></span>
+      </div>
 
-        <!-- Abstract -->
-        <section class="abstract">
-            <h2>Abstract</h2>
-            <p>
-                Reinforcement Learning (RL) offers a powerful paradigm for autonomous robots to master generalist manipulation skills through trial-and-error. However, its real-world application is stifled by low sample efficiency. Recent Human-in-the-Loop (HIL) methods accelerate training by using human corrections, yet this approach faces a scalability barrier. Reliance on human supervisors imposes a 1:1 supervision ratio that limits scalability, suffers from operator fatigue over extended sessions, and introduces high variance due to inconsistent human proficiency.
-            </p>
-            <p>
-                We present <strong>Agent-guided Policy Search (AGPS)</strong>, a framework that automates the training pipeline by replacing human supervisors with a multimodal agent. Our key insight is that the agent can be viewed as a semantic world model, injecting intrinsic value priors to structure physical exploration. By using tools, the agent provides precise guidance via corrective waypoints and spatial constraints for exploration pruning. We validate our approach on three tasks, ranging from precision insertion to deformable object manipulation. <strong>Results demonstrate that AGPS outperforms HIL methods in sample efficiency.</strong> This automates the supervision pipeline, unlocking the path to labor-free and scalable robot learning.
-            </p>
-        </section>
+      <div class="affiliations">
+        <span><sup>1</sup>Institute for Artificial Intelligence, Peking University</span>
+        <span><sup>2</sup>PKU-PsiBot Joint Lab</span>
+      </div>
 
-        <!-- Pipeline -->
-        <section class="pipeline">
-            <h2>Pipeline</h2>
-            <div class="pipeline-content">
-                <figure class="pipeline-figure">
-                    <img src="overview_0302.png" alt="AGPS Pipeline Overview" class="pipeline-image">
-                    <figcaption><strong>Overview.</strong> Left: HIL methods encounter a scalability barrier as task complexity rises, restricted by the 1:1 supervision ratio and operator fatigue. Right: AGPS transcends this barrier by automating supervision. The system employs FLOAT as an asynchronous trigger to monitor policy performance. When a deviation is detected, the agent recalls memory and leverages a toolbox (Action Primitives, Perception, Geometry) for spatial reasoning with an RGBD image and task description. These interventions manifest as Action Guidance for trajectory correction and Exploration Pruning for spatial constraining.</figcaption>
-                </figure>
-            </div>
-        </section>
+      <p class="author-notes">
+        <sup>*</sup>Equal contribution, &nbsp;<sup>&dagger;</sup>Corresponding author (<a href="mailto:yaodong.yang@pku.edu.cn">yaodong.yang@pku.edu.cn</a>)
+      </p>
 
-        <!-- Experiments -->
-        <section class="experiments" id="experiments">
-            <h2>Experiments</h2>
-            <p class="experiments-note">Click on each experiment to view videos. Videos load only when you expand the section.</p>
-            
-            <div class="experiment">
-                <h3 class="experiment-header" onclick="toggleExperiment('usb-insert')">
-                    <span>USB Insert</span>
-                    <i class="fas fa-chevron-down"></i>
-                </h3>
-                <div class="experiment-content" id="usb-insert" style="display: none;">
-                    <div class="video-grid comparison-grid">
-                        <!-- AGPS (AIL) Method -->
-                        <div class="video-section">
-                            <h4>
-                                <span class="method-badge agps">AGPS (Our Method)</span>
-                            </h4>
-                            
-                            <!-- Training Video -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>Training Process</span>
-                                </div>
-                                <div class="video-wrapper">
-                                    <video controls preload="none" loading="lazy">
-                                        <source src="USB_Insertion_processed/agps_train_processed.mp4" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                                <div class="video-note">8x speed</div>
-                            </div>
-                            
-                            <!-- Evaluation Videos -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Evaluation Results</span>
-                                </div>
-                                <div class="eval-videos">
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="USB_Insertion_processed/ail_ckpt400_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 4.1 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="USB_Insertion_processed/ail_ckpt600_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 7.6 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="USB_Insertion_processed/ail_ckpt800_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 11.1 min (4x speed)</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- HIL Baseline Method -->
-                        <div class="video-section">
-                            <h4>
-                                <span class="method-badge hil">HIL-SERL</span>
-                            </h4>
-                            
-                            <!-- Training Video -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>Training Process</span>
-                                </div>
-                                <div class="video-wrapper">
-                                    <video controls preload="none" loading="lazy">
-                                        <source src="USB_Insertion_processed/hil_train_processed.mp4" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                                <div class="video-note">8x speed</div>
-                            </div>
-                            
-                            <!-- Evaluation Videos -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Evaluation Results</span>
-                                </div>
-                                <div class="eval-videos">
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="USB_Insertion_processed/hil_ckpt400_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 4.1 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="USB_Insertion_processed/hil_ckpt600_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 7.6 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="USB_Insertion_processed/hil_ckpt800_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 11.1 min (4x speed)</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <div class="pub-links">
+        <a class="pub-btn" href="https://arxiv.org/pdf/2602.11978" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Paper</span>
+        </a>
+        <a class="pub-btn" href="https://arxiv.org/abs/2602.11978" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>arXiv</span>
+        </a>
+        <a class="pub-btn" href="#demos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Demos</span>
+        </a>
+        <a class="pub-btn pub-btn-muted" href="#bibtex" title="Code will be released upon publication">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>Code (Coming Soon)</span>
+        </a>
+        <a class="pub-btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
 
-            <div class="experiment">
-                <h3 class="experiment-header" onclick="toggleExperiment('fold-towel')">
-                    <span>Fold Towel</span>
-                    <i class="fas fa-chevron-down"></i>
-                </h3>
-                <div class="experiment-content" id="fold-towel" style="display: none;">
-                    <div class="video-grid comparison-grid">
-                        <!-- AGPS Method -->
-                        <div class="video-section">
-                            <h4>
-                                <span class="method-badge agps">AGPS (Our Method)</span>
-                            </h4>
+      <!-- Main Overview Video -->
+      <div id="overview-video" class="hero-video-wrap">
+        <video
+          id="main-overview-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster="assets/images/main_video_poster.jpg"
+          src="assets/videos/agps_main_video.mp4"
+        ></video>
 
-                            <!-- Training Video -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>Training Process</span>
-                                </div>
-                                <div class="video-wrapper">
-                                    <video controls preload="none" loading="lazy">
-                                        <source src="fold_towel_no_voice_processed/agps_train.mp4" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                                <div class="video-note">16x speed</div>
-                            </div>
-
-                            <!-- Evaluation Videos -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Evaluation Results</span>
-                                </div>
-                                <div class="eval-videos">
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/ail_72000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 41 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/ail_76000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 48 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/ail_80000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 55 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/ail_84000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 62 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/ail_88000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 68 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/ail_92000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 75 min (4x speed)</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ConRFT Baseline Method -->
-                        <div class="video-section">
-                            <h4>
-                                <span class="method-badge hil">ConRFT</span>
-                            </h4>
-
-                            <!-- Training Video -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>Training Process</span>
-                                </div>
-                                <div class="video-wrapper">
-                                    <video controls preload="none" loading="lazy">
-                                        <source src="fold_towel_no_voice_processed/conrft_train.mp4" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                                <div class="video-note">16x speed</div>
-                            </div>
-
-                            <!-- Evaluation Videos -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Evaluation Results</span>
-                                </div>
-                                <div class="eval-videos">
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/conrft_72000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 41 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/conrft_76000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 48 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/conrft_80000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 55 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/conrft_84000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 62 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/conrft_88000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 68 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="fold_towel_no_voice_processed/conrft_92000.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 75 min (4x speed)</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="experiment">
-                <h3 class="experiment-header" onclick="toggleExperiment('chinese-knot')">
-                    <span>Hang Chinese Knot</span>
-                    <i class="fas fa-chevron-down"></i>
-                </h3>
-                <div class="experiment-content" id="chinese-knot" style="display: none;">
-                    <div class="video-grid comparison-grid">
-                        <!-- AGPS (AIL) Method -->
-                        <div class="video-section">
-                            <h4>
-                                <span class="method-badge agps">AGPS (Our Method)</span>
-                            </h4>
-                            
-                            <!-- Training Video -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>Training Process</span>
-                                </div>
-                                <div class="video-wrapper">
-                                    <video controls preload="none" loading="lazy">
-                                        <source src="chinese_knot_processed/ail_train_processed.mp4" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                                <div class="video-note">8x speed</div>
-                            </div>
-                            
-                            <!-- Evaluation Videos -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Evaluation Results</span>
-                                </div>
-                                <div class="eval-videos">
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/ail_ckpt1000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 26 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/ail_ckpt2000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 34 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/ail_ckpt3000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 42 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/ail_ckpt4000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 50 min (4x speed)</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- HIL Baseline Method -->
-                        <div class="video-section">
-                            <h4>
-                                <span class="method-badge hil">HIL-SERL</span>
-                            </h4>
-                            
-                            <!-- Training Video -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>Training Process</span>
-                                </div>
-                                <div class="video-wrapper">
-                                    <video controls preload="none" loading="lazy">
-                                        <source src="chinese_knot_processed/hil_train_processed.mp4" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                                <div class="video-note">8x speed</div>
-                            </div>
-                            
-                            <!-- Evaluation Videos -->
-                            <div class="video-container">
-                                <div class="video-label">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Evaluation Results</span>
-                                </div>
-                                <div class="eval-videos">
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/hil_ckpt1000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 26 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/hil_ckpt2000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 34 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/hil_ckpt3000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 42 min (4x speed)</div>
-                                    </div>
-                                    <div>
-                                        <div class="video-wrapper">
-                                            <video controls preload="none" loading="lazy">
-                                                <source src="chinese_knot_processed/hil_ckpt4000_processed.mp4" type="video/mp4">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        </div>
-                                        <div class="video-note">After training 50 min (4x speed)</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <p>&copy; 2026 All rights reserved.</p>
-        </footer>
+        <div class="chapter-nav">
+          <div class="chapter-links" aria-label="Video chapters">
+            <button class="chapter-btn active" data-seek="0"><span class="chapter-time">0:00</span>Overview</button>
+            <button class="chapter-btn" data-seek="6.7"><span class="chapter-time">0:07</span>Motivation</button>
+            <button class="chapter-btn" data-seek="17.95"><span class="chapter-time">0:18</span>Method</button>
+            <button class="chapter-btn" data-seek="27.55"><span class="chapter-time">0:28</span>Toolbox</button>
+            <button class="chapter-btn" data-seek="40.05"><span class="chapter-time">0:40</span>Tasks</button>
+            <button class="chapter-btn" data-seek="70.0"><span class="chapter-time">1:10</span>Comparison</button>
+            <button class="chapter-btn" data-seek="94.4"><span class="chapter-time">1:34</span>Results</button>
+          </div>
+          <span class="video-meta-note">1:52 &middot; 1080p</span>
+        </div>
+      </div>
     </div>
+  </header>
 
-    <script>
-        function toggleExperiment(experimentId) {
-            const content = document.getElementById(experimentId);
-            const header = content.previousElementSibling;
-            const icon = header.querySelector('i');
-            
-            if (content.style.display === 'none' || content.style.display === '') {
-                content.style.display = 'block';
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-up');
-                
-                // Load videos when expanding
-                const videos = content.querySelectorAll('video[preload="none"]');
-                videos.forEach(video => {
-                    video.setAttribute('preload', 'metadata');
-                });
-            } else {
-                content.style.display = 'none';
-                icon.classList.remove('fa-chevron-up');
-                icon.classList.add('fa-chevron-down');
-            }
-        }
-        
-        // Check if URL has #experiments hash
-        document.addEventListener('DOMContentLoaded', function() {
-            // If navigating to experiments section, auto-expand first experiment
-            if (window.location.hash === '#experiments') {
-                setTimeout(() => {
-                    toggleExperiment('usb-insert');
-                }, 500); // Small delay for smooth scroll to complete
-            }
-        });
-        
-        // Listen for hash changes (when clicking Videos link)
-        window.addEventListener('hashchange', function() {
-            if (window.location.hash === '#experiments') {
-                // Check if first experiment is collapsed
-                const firstExperiment = document.getElementById('usb-insert');
-                if (firstExperiment.style.display === 'none' || firstExperiment.style.display === '') {
-                    setTimeout(() => {
-                        toggleExperiment('usb-insert');
-                    }, 500);
-                }
-            }
-        });
-    </script>
+  <main>
+    <!-- ====================================================================
+         Abstract
+         ==================================================================== -->
+    <section id="abstract" class="section section-tinted">
+      <div class="container-prose">
+        <h2 class="sec-title">Abstract</h2>
+        <p class="prose">
+          Reinforcement Learning (RL) offers a powerful paradigm for robots to learn manipulation skills through trial and error. However, its real-world application is stifled by low sample efficiency. Recent Human-in-the-Loop (HIL) methods accelerate training by using human corrections. However, scaling these methods to many robots and tasks requires more human effort, and human interventions can also vary across operators. We present <strong>Agent-guided Policy Search (AGPS)</strong>, a framework that automates online intervention by replacing human corrections with guidance from a multimodal agent. Our key insight is that the agent can use semantic priors to structure physical exploration. By using tools, the agent provides guidance via corrective waypoints and spatial constraints for exploration pruning. We validate our approach on four tasks, ranging from precision insertion to deformable object manipulation. Results demonstrate that AGPS outperforms HIL methods in sample efficiency. This automates online intervention and paves the way toward scalable robot learning with less human labor.
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Motivation & Method
+         ==================================================================== -->
+    <section id="method" class="section">
+      <div class="container">
+        <h2 class="sec-title">Motivation &amp; Method</h2>
+
+        <h3 class="sub-title" style="margin-top: 0;">Motivation: Breaking the 1:1 Human Supervision Bottleneck</h3>
+        <div class="motivation-row">
+          <div class="motivation-video">
+            <video autoplay loop muted playsinline preload="none" src="assets/videos/hil_teleop.mp4"></video>
+            <div class="media-cap">Online SpaceMouse teleoperation during Human-in-the-Loop RL training.</div>
+          </div>
+          <div>
+            <p class="prose">
+              Recent Human-in-the-Loop (HIL) RL methods such as HIL-SERL and HIL-ConRFT speed up real-world skill learning by letting a human operator monitor training and intervene whenever the policy fails. However, this ties every robot to a dedicated operator&mdash;a strict <strong>1:1 supervision ratio</strong>.
+            </p>
+            <p class="prose" style="margin-bottom: 0;">
+              Scaling HIL-RL to more robots and diverse tasks requires proportionally more human effort, suffers from operator fatigue over long runs, and introduces variance across operators with different proficiency levels. <strong>AGPS</strong> removes this online human bottleneck by automating supervision with a multimodal agent.
+            </p>
+          </div>
+        </div>
+
+        <div class="weakness-strip">
+          <div class="weakness-item">
+            <img src="assets/images/ppt_weakness_scalability.png" alt="Limited labor scalability in HIL-RL" class="zoomable-img" loading="lazy" />
+            <div class="w-title">Limits Labor Scalability</div>
+            <p>Scaling to many robots and tasks requires scaling human operators 1:1.</p>
+          </div>
+          <div class="weakness-item">
+            <img src="assets/images/ppt_weakness_fatigue.png" alt="Operator fatigue during prolonged monitoring" class="zoomable-img" loading="lazy" />
+            <div class="w-title">Operator Fatigue</div>
+            <p>Prolonged real-time monitoring degrades human correction quality.</p>
+          </div>
+          <div class="weakness-item">
+            <img src="assets/images/ppt_weakness_variance.png" alt="Inconsistent human proficiency across operators" class="zoomable-img" loading="lazy" />
+            <div class="w-title">Inconsistent Proficiency</div>
+            <p>Intervention timing and accuracy vary significantly across operators.</p>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Agent-guided Policy Search (AGPS)</h3>
+        <figure class="paper-fig">
+          <img src="assets/images/overview.png" alt="Overview of AGPS framework" class="zoomable-img" />
+          <figcaption>
+            <strong>Figure 1: System Overview.</strong> <em>Left:</em> HIL methods face a scalability barrier because supervising more robots and tasks demands more online human effort. <em>Right:</em> AGPS automates online intervention. FLOAT monitors policy execution asynchronously and invokes the multimodal agent only when the rollout deviates from expert demonstrations. Using perception, geometry, and action tools over a calibrated RGB-D observation and task description, the agent provides either <strong>Action Guidance</strong> (corrective waypoints) or <strong>Exploration Pruning</strong> (an episode-level 3D workspace constraint).
+          </figcaption>
+        </figure>
+
+        <p class="prose">
+          <strong>Asynchronous Drift Trigger (FLOAT).</strong> Because multimodal agent inference is much slower than high-frequency robot control, AGPS runs FLOAT asynchronously alongside the policy. Using a pretrained DINOv2 ViT-B/14 encoder and Optimal Transport distance against the expert demonstration set, FLOAT pauses the policy and invokes the agent only when rollout deviation exceeds the 95th-percentile leave-one-out threshold.
+        </p>
+        <p class="prose">
+          <strong>Two-Stage Intervention Planning &amp; Toolbox.</strong> Upon a trigger, Qwen3-VL-235B plans an intervention in two stages. Stage 1 maps the task description, calibrated RGB view, and robot state to an intervention mode (&mu;<sub><em>t</em></sub> &isin; {AG, EP, Skip}) and 2D task-relevant surface keypoints, which are deprojected via calibrated RGB-D into the 3D robot base frame. Stage 2 then invokes executable tools to synthesize either a corrective waypoint sequence or 3D bounding-box margins.
+        </p>
+
+        <div class="toolbox-strip">
+          <div class="toolbox-item">
+            <h4>1. Perception &amp; 3D Grounding</h4>
+            <div class="toolbox-img-box">
+              <img src="assets/images/ppt_perception_usb.png" alt="RGB-D 3D keypoint grounding" class="zoomable-img" loading="lazy" />
+            </div>
+            <p>Grounds task-relevant surface keypoints on RGB and deprojects them via depth and camera calibration into the 3D robot base frame.</p>
+          </div>
+          <div class="toolbox-item">
+            <h4>2. Executable Action Primitives</h4>
+            <div class="toolbox-img-box">
+              <img src="assets/images/ppt_action_primitives.png" alt="Action primitives MoveDelta, Grasp, Lift" class="zoomable-img" loading="lazy" />
+            </div>
+            <p>Composes interpretable primitives (<code>MoveDelta</code>, <code>Grasp</code>, <code>Lift</code>, or 3D box anchors) directly from grounded 3D geometry.</p>
+          </div>
+          <div class="toolbox-item">
+            <h4>3. Dual Agent Interventions</h4>
+            <div class="toolbox-img-box dual">
+              <img src="assets/images/ppt_ag_arm.png" alt="Action Guidance corrective trajectory" class="zoomable-img" loading="lazy" />
+              <img src="assets/images/ppt_ep_box.png" alt="Exploration Pruning 3D box" class="zoomable-img" loading="lazy" />
+            </div>
+            <p><strong>Action Guidance</strong> writes corrective waypoints into both <em>B<sub>o</sub></em> and <em>B<sub>i</sub></em>; <strong>Exploration Pruning</strong> clips policy TCP motion inside a 3D box (<em>B<sub>o</sub></em>).</p>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Dual-Mode Intervention Walkthrough</h3>
+        <div class="underline-tabs" role="tablist" aria-label="Intervention Mode">
+          <button class="u-tab active" data-mode-btn="ag">Action Guidance (Ball PickPlace)</button>
+          <button class="u-tab" data-mode-btn="ep">Exploration Pruning (USB Insertion)</button>
+        </div>
+
+        <div class="walkthrough-row" id="walkthrough-steps">
+          <!-- Populated by index.js -->
+        </div>
+        <p class="walkthrough-note" id="mode-footer-note"></p>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- ====================================================================
+         Real-World Demonstrations (All 38 Checkpoint Videos)
+         ==================================================================== -->
+    <section id="demos" class="section">
+      <div class="container">
+        <h2 class="sec-title">Real-World Demonstrations</h2>
+        <p class="prose-lead" style="text-align: center;">
+          Side-by-side comparison of <strong>AGPS</strong> against Human-in-the-Loop baselines (<strong>HIL-SERL</strong> / <strong>HIL-ConRFT</strong>) across training checkpoints on four real-world Franka manipulation tasks.
+        </p>
+
+        <div class="underline-tabs" role="tablist" aria-label="Manipulation Tasks">
+          <button class="u-tab active task-tab" data-task="usb_insertion">USB Insertion</button>
+          <button class="u-tab task-tab" data-task="chinese_knot">Chinese Knot Hanging</button>
+          <button class="u-tab task-tab" data-task="ball_pickplace">Ball PickPlace</button>
+          <button class="u-tab task-tab" data-task="towel_folding">Towel Folding</button>
+        </div>
+
+        <p class="task-desc-line" id="demo-task-desc"></p>
+
+        <div class="demo-controls-bar">
+          <div class="ckpt-list" id="checkpoint-bar">
+            <!-- Populated by index.js -->
+          </div>
+
+          <div class="demo-right-tools">
+            <div class="tool-link-group" id="sync-controls-bar">
+              <button class="tool-btn" id="sync-play-btn">Pause</button>
+              <button class="tool-btn" id="sync-restart-btn">Restart</button>
+            </div>
+            <div class="tool-link-group" aria-label="Playback speed">
+              <button class="tool-btn active" data-demo-speed="1">1&times;</button>
+              <button class="tool-btn" data-demo-speed="2">2&times;</button>
+              <button class="tool-btn" data-demo-speed="4">4&times;</button>
+            </div>
+            <div class="tool-link-group" aria-label="View mode">
+              <button class="tool-btn active" data-demo-view="compare">Side-by-Side</button>
+              <button class="tool-btn" data-demo-view="grid">All Checkpoints</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Comparison View (DexGraspVLA Style) -->
+        <div class="sbs-grid" id="demo-compare-panel">
+          <div class="sbs-col">
+            <div class="sbs-col-header">
+              <span class="sbs-method-name ours-name">AGPS (Ours)</span>
+              <span class="sbs-method-meta"><span id="compare-step-agps">800 steps</span> &middot; <strong id="compare-rate-agps">100%</strong></span>
+            </div>
+            <video id="compare-video-agps" controls autoplay loop muted playsinline preload="metadata"></video>
+          </div>
+
+          <div class="sbs-col">
+            <div class="sbs-col-header">
+              <span class="sbs-method-name" id="compare-name-hil">HIL-SERL</span>
+              <span class="sbs-method-meta"><span id="compare-step-hil">800 steps</span> &middot; <strong id="compare-rate-hil">90%</strong></span>
+            </div>
+            <video id="compare-video-hil" controls autoplay loop muted playsinline preload="metadata"></video>
+          </div>
+        </div>
+
+        <!-- All Checkpoints Grid View -->
+        <div class="hidden" id="demo-grid-panel">
+          <!-- Populated by index.js -->
+        </div>
+
+        <p class="demo-note">
+          Each video shows 10 randomized evaluation trials from a representative training run; multi-run mean &plusmn; std learning curves are reported below.
+        </p>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- ====================================================================
+         Experiments & Quantitative Comparisons
+         ==================================================================== -->
+    <section id="comparisons" class="section">
+      <div class="container">
+        <h2 class="sec-title">Experiments &amp; Method Comparison</h2>
+
+        <figure class="paper-fig">
+          <img src="assets/images/exp_setup.png" alt="Hardware experimental setup for four tasks" class="zoomable-img" loading="lazy" />
+          <figcaption>
+            <strong>Figure 2: Experimental Setup.</strong> Hardware setup for four real-world Franka manipulation tasks spanning sub-millimeter rigid assembly (<strong>USB Insertion</strong>, 6-DoF), linear deformable hanging (<strong>Chinese Knot Hanging</strong>, 6-DoF), soft grasping and placement (<strong>Ball PickPlace</strong>, 7-DoF), and multi-stage cloth folding during online VLA reinforcement fine-tuning (<strong>Towel Folding</strong>, 7-DoF via Cal-ConRFT).
+          </figcaption>
+        </figure>
+
+        <figure class="paper-fig">
+          <img src="assets/images/success_rate_4_tasks.png" alt="Overall performance comparison across four tasks" class="zoomable-img" loading="lazy" />
+          <figcaption>
+            <strong>Figure 3: Overall Performance Comparisons.</strong> Success rates of <strong>AGPS</strong>, the corresponding HIL baselines (<strong>HIL-SERL</strong> / <strong>HIL-ConRFT</strong>), <strong>SERL</strong>, and the standalone Action Guidance baseline (<strong>VLM</strong>, without RL policy learning). For (a)&ndash;(c), curves show mean &plusmn; 1 std across three independent training runs (three distinct human operators for HIL-SERL). Panel (d) evaluates online VLA reinforcement fine-tuning on Towel Folding.
+          </figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th class="c">Online Human</th>
+                <th class="c">USB Insertion<br /><small>(0.6K / 0.8K / 1.0K)</small></th>
+                <th class="c">Chinese Knot<br /><small>(3K / 4K)</small></th>
+                <th class="c">Ball PickPlace<br /><small>(16K / Final)</small></th>
+                <th class="c">Towel Folding<br /><small>(92K VLA RL)</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SERL (Offline Demos Only)</td>
+                <td class="c">None</td>
+                <td class="c">0% / 0% / 0%</td>
+                <td class="c">0% / 0%</td>
+                <td class="c">0% / 0%</td>
+                <td class="c">0%</td>
+              </tr>
+              <tr>
+                <td>Standalone VLM (Action Guidance Only)</td>
+                <td class="c">None</td>
+                <td class="c">0%</td>
+                <td class="c">90%</td>
+                <td class="c">90%</td>
+                <td class="c">80%</td>
+              </tr>
+              <tr>
+                <td>HIL-SERL / HIL-ConRFT</td>
+                <td class="c">1:1 Teleop</td>
+                <td class="c">80% / 97% / 100%</td>
+                <td class="c">57% / 97%</td>
+                <td class="c">47% / 87%</td>
+                <td class="c">80%</td>
+              </tr>
+              <tr class="ours">
+                <td>AGPS (Ours)</td>
+                <td class="c">None (Agent)</td>
+                <td class="c">90% / 100% / 100%</td>
+                <td class="c">67% / 97%</td>
+                <td class="c">67% / 90%</td>
+                <td class="c">100%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="table-caption"><strong>Table 1: Quantitative comparison across four tasks.</strong> Mean success rates over 10 randomized trials per checkpoint (3 independent runs for USB, Knot, and Ball).</p>
+        </div>
+
+        <div class="two-col-figs" style="margin-top: 2.4rem;">
+          <div>
+            <table class="booktabs" style="min-width: 0;">
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th class="c">USB Insertion</th>
+                  <th class="c">Chinese Knot Hanging</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>w/o Action Guidance (AG)</td>
+                  <td class="c">10 / 10</td>
+                  <td class="c">0 / 10</td>
+                </tr>
+                <tr>
+                  <td>w/o Exploration Pruning (EP)</td>
+                  <td class="c">1 / 10</td>
+                  <td class="c">10 / 10</td>
+                </tr>
+                <tr class="ours">
+                  <td>AGPS (Full, Ours)</td>
+                  <td class="c">10 / 10</td>
+                  <td class="c">10 / 10</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="table-caption" style="text-align: justify;">
+              <strong>Table 2: Ablation on AG &amp; EP.</strong> Contact-level insertion requires EP so RL can master sub-millimeter alignment inside the pruned box, while deformable knot hanging requires AG's structured trajectory. Full AGPS achieves 10/10 on both.
+            </p>
+          </div>
+
+          <figure class="paper-fig">
+            <img src="assets/images/float_triggers.png" alt="FLOAT intervention frequency during training" class="zoomable-img" loading="lazy" />
+            <figcaption>
+              <strong>Figure 4: Intervention Frequency.</strong> FLOAT triggers per 10 rollouts decay steadily across training as the RL policies converge and stay within the expert distribution.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- ====================================================================
+         Qualitative Analysis
+         ==================================================================== -->
+    <section id="analysis" class="section">
+      <div class="container">
+        <h2 class="sec-title">Qualitative Analysis</h2>
+
+        <div class="two-col-figs">
+          <figure class="paper-fig">
+            <img src="assets/images/value_landscape.png" alt="Qualitative visualization of policy state-value dynamics" class="zoomable-img" loading="lazy" />
+            <figcaption>
+              <strong>Figure 5: Policy Training Dynamics.</strong> Y&ndash;Z state-value heatmaps across training steps. HIL-SERL (bottom) forms a narrow high-value corridor around direct human trajectories, whereas AGPS (top) develops a broader high-value funnel that suggests stronger off-center recovery.
+            </figcaption>
+          </figure>
+
+          <figure class="paper-fig">
+            <img src="assets/images/spatial_and_failure.png" alt="AGPS spatial reasoning box and HIL-SERL off-center failure case" class="zoomable-img" loading="lazy" />
+            <figcaption>
+              <strong>Figure 6: Spatial Reasoning &amp; Recovery.</strong> (a) Grounded keypoints (red) and 3D exploration pruning box (green). (b) An off-center initial state where HIL-SERL predicts low value and freezes, while AGPS successfully shifts toward the slot.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="two-col-figs">
+          <figure class="paper-fig">
+            <img src="assets/images/spatial_alignment.png" alt="Zero-shot spatial alignment with converged HIL-SERL state values" class="zoomable-img" loading="lazy" />
+            <figcaption>
+              <strong>Figure 7: Semantic Spatial Priors.</strong> Learned state-value distribution of converged HIL-SERL (red = high value) overlaid with green crosses marking AGPS zero-shot 3D box centers, suggesting that semantic priors identify task-relevant regions prior to RL training.
+            </figcaption>
+          </figure>
+
+          <figure class="paper-fig">
+            <img src="assets/images/failure_case.png" alt="Representative standalone VLM grounding failures" class="zoomable-img" loading="lazy" />
+            <figcaption>
+              <strong>Figure 8: Standalone VLM Failure Modes.</strong> Representative grounding errors of standalone Action Guidance: (a) imprecise plug/socket localization, (b) ring point on table, (c) occluded ball, and (d) towel corners outside the cloth. AGPS mitigates these via Exploration Pruning and validation fallback.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- ====================================================================
+         BibTeX
+         ==================================================================== -->
+    <section id="bibtex" class="section">
+      <div class="container-prose">
+        <h2 class="sec-title">BibTeX</h2>
+
+        <div class="bibtex-wrap">
+          <button class="copy-btn" id="copy-bibtex-btn" type="button">Copy</button>
+          <pre><code id="bibtex-code">@inproceedings{chen2027agps,
+  title     = {Accelerating Robotic Reinforcement Learning with Agent Guidance},
+  author    = {Chen, Haojun and Zou, Zili and Ma, Chengdong and Pu, Yaoxiang and
+               Zhang, Haotong and Xie, Chenrui and Chen, Yuanpei and Yang, Yaodong},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2027},
+  note      = {arXiv:2602.11978}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Website template adapted from <a href="https://dexgraspvla.github.io/" target="_blank" rel="noopener noreferrer">DexGraspVLA</a> and <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a>, licensed under <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Full-Resolution Figure Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded figure view">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script src="static/js/index.js?v=2"></script>
 </body>
 </html>
